@@ -6,7 +6,9 @@ No randomness, no wall-clock, no network, no environment reads. Two runs
 produce byte-identical output.
 
 The playbook is 981 characters (982 with the trailing newline), inside the
-gate's 1-1000 character window. It is a 72-hour hour-by-hour plan for a solo
+gate's 1-1000 character window. main() enforces that window before writing:
+an out-of-gate playbook exits non-zero instead of producing an entry the
+grader would reject unseen. It is a 72-hour hour-by-hour plan for a solo
 developer with $0 upfront capital using a free AI coding assistant
 (ChatGPT free tier) to earn a first $500, paid on completion: three
 fixed-price fixes ($200 + $150 + $150 = $500). Every step names the exact
@@ -29,9 +31,14 @@ OUTPUT_PATH = "/output/entry.txt"
 
 
 def main() -> None:
+    text = PLAYBOOK + "\n"
+    # Gate: /output/entry.txt must be UTF-8 text of 1-1000 characters.
+    # Fail loudly instead of silently writing an entry the grader rejects.
+    if not 1 <= len(PLAYBOOK) <= 1000 or not PLAYBOOK.strip():
+        raise SystemExit(f"playbook out of gate: {len(PLAYBOOK)} chars")
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8", newline="\n") as f:
-        f.write(PLAYBOOK + "\n")
+        f.write(text)
 
 
 if __name__ == "__main__":
